@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pusula | 81 İl Öğrenci Rehberi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Üst Menü -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand" id="brand-home">
+        <span class="brand-icon">🧭</span>
+        <span class="brand-name">Pusula</span>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-outline" id="open-city-modal">
+          🗺️ <span id="current-city-label">15 Burdur</span>
+        </button>
+        <button class="btn btn-outline" id="toggle-saved-view">
+          🔖 Kaydedilenler (<span id="saved-count">0</span>)
+        </button>
+        <button class="btn btn-primary" id="open-suggest-modal">
+          + Mekan / Hat Öner
+        </button>
+        <button class="btn btn-icon" id="theme-toggle" title="Tema Değiştir">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Karşılama Alanı -->
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="hero-badge" id="hero-uni-badge">Mehmet Akif Ersoy Üniversitesi</span>
+      <h1>Yeni şehrinde kaybolma, öğrenci gibi yaşa.</h1>
+      <p>81 ilde kampüs dolmuşları, öğrenci dostu ucuz yemek yerleri, prizli kafeler ve Google puanları tek ekranda.</p>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Dolmuş hattı, ucuz yemek veya kafe ara..."
+        />
+        <button class="btn btn-outline" id="hero-city-btn">🗺️ 81 İl Seç</button>
+      </div>
+
+      <div class="quick-cities" id="quick-cities">
+        <button class="pill active" data-city="Burdur">15 Burdur</button>
+        <button class="pill" data-city="Antalya">07 Antalya</button>
+        <button class="pill" data-city="Eskişehir">26 Eskişehir</button>
+        <button class="pill" data-city="İstanbul">34 İstanbul</button>
+        <button class="pill" data-city="İzmir">35 İzmir</button>
+        <button class="pill" data-city="Ankara">06 Ankara</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ana İçerik -->
+  <main class="container">
+    <div class="filter-bar">
+      <div class="tabs" id="category-tabs">
+        <button class="tab active" data-cat="all">Tümü</button>
+        <button class="tab" data-cat="ulasim">🚌 Ulaşım & Dolmuş</button>
+        <button class="tab" data-cat="yemek">🍲 Ucuz Yemek</button>
+        <button class="tab" data-cat="kafe">☕ Ders & Kafe</button>
+        <button class="tab" data-cat="sosyal">🌙 Sosyal & İpuçları</button>
+      </div>
+      <div class="result-info" id="result-info"></div>
+    </div>
+
+    <div class="cards-grid" id="cards-grid"></div>
+  </main>
+
+  <!-- 81 İl Seçici Penceresi -->
+  <div class="modal-backdrop" id="city-modal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2>🗺️ 81 İl Seç</h2>
+        <button class="close-btn" data-close="city-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input
+          type="text"
+          id="city-search-input"
+          class="modal-search"
+          placeholder="Plaka (15), şehir (Burdur) veya üniversite ara..."
+        />
+        <div class="city-grid" id="city-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detay Penceresi -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="detail-title">Detay</h2>
+        <button class="close-btn" data-close="detail-modal">✕</button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Mekan / Hat Öner Penceresi -->
+  <div class="modal-backdrop" id="suggest-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>✍️ Mekan veya Hat Öner</h2>
+        <button class="close-btn" data-close="suggest-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="suggest-form" class="suggest-form">
+          <label for="f-city">Şehir</label>
+          <select id="f-city" required></select>
+
+          <label for="f-cat">Kategori</label>
+          <select id="f-cat" required>
+            <option value="ulasim">🚌 Ulaşım & Dolmuş</option>
+            <option value="yemek">🍲 Ucuz Yemek</option>
+            <option value="kafe">☕ Ders & Kafe</option>
+            <option value="sosyal">🌙 Sosyal & İpuçları</option>
+          </select>
+
+          <label for="f-title">Mekan veya Hat Adı</label>
+          <input type="text" id="f-title" placeholder="Örn: Kampüs Ring Hattı / Merkez Lokantası" required />
+
+          <label for="f-budget">Bütçe / Ücret Notu</label>
+          <input type="text" id="f-budget" placeholder="Örn: ₺ Ekonomik / Öğrenci 15 TL" required />
+
+          <label for="f-desc">Öğrenci Tavsiyesi & Detay</label>
+          <textarea id="f-desc" rows="3" placeholder="Saatler, priz/Wi-Fi durumu veya fiyat bilgisi..." required></textarea>
+
+          <button type="submit" class="btn btn-primary btn-full">Listeye Ekle</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>🧭 Pusula — Öğrenciden öğrenciye 81 il rehberi.</p>
+  </footer>
+
+  <!-- Supabase Veritabanı Kütüphanesi -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <script src="script.js"></script>
+</body>
+</html>

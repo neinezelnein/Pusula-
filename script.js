@@ -220,6 +220,7 @@ async function loadComments(mekanId) {
     .from("yorumlar")
     .select("*")
     .eq("mekan_id", mekanId)
+    .eq("onayli", true)
     .order("created_at", { ascending: false });
 
   if (error || !data.length) {
@@ -387,18 +388,22 @@ document.getElementById("cards-grid").addEventListener("click", async e => {
   openModal("detail-modal");
   loadComments(item.id);
 
-  document.getElementById("comment-form").addEventListener("submit", async ev => {
+document.getElementById("comment-form").addEventListener("submit", async ev => {
     ev.preventDefault();
     if (!db) return alert("Yorum göndermek için canlı veritabanı bağlı olmalıdır.");
 
     const author = document.getElementById("c-author").value.trim();
     const content = document.getElementById("c-content").value.trim();
 
-    const { error } = await db.from("yorumlar").insert([{ mekan_id: item.id, author, content }]);
+    const { error } = await db
+      .from("yorumlar")
+      .insert([{ mekan_id: item.id, author, content, onayli: false }]);
+
     if (error) {
       alert("Yorum gönderilemedi: " + error.message);
       return;
     }
+    alert("✅ Yorumun alındı! Admin onayından sonra yayınlanacaktır.");
     ev.target.reset();
     loadComments(item.id);
   });

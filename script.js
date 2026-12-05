@@ -2,6 +2,27 @@
 // 3. adımdaki anahtarları buraya yapıştırınca tüm öneriler canlı veritabanına gider.
 const SUPABASE_URL = "https://wcogwlsjqdjcnrjelwdq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_itA38SNzDRopZ5pY_IyxXg_1BgNc_kM";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGga2bYqeuLNX0kx";
+let isHuman = sessionStorage.getItem("pusula_human") === "1";
+
+function renderTurnstile(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (isHuman) {
+    el.innerHTML = ""; // Zaten doğrulandıysa kutuyu hiç gösterme
+    return;
+  }
+  if (!window.turnstile) return;
+  el.innerHTML = "";
+  window.turnstile.render(el, {
+    sitekey: TURNSTILE_SITE_KEY,
+    theme: state.theme === "dark" ? "dark" : "light",
+    callback: () => {
+      isHuman = true;
+      sessionStorage.setItem("pusula_human", "1");
+    }
+  });
+}
 
 const db = (SUPABASE_URL.startsWith("http") && SUPABASE_KEY.startsWith("sb_") && window.supabase)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
@@ -279,7 +300,12 @@ document.getElementById("theme-toggle").addEventListener("click", () => {
 
 document.getElementById("open-city-modal").addEventListener("click", () => { renderCityModal(); openModal("city-modal"); });
 document.getElementById("hero-city-btn").addEventListener("click", () => { renderCityModal(); openModal("city-modal"); });
-document.getElementById("open-suggest-modal").addEventListener("click", () => { populateCitySelect(); openModal("suggest-modal"); });
+document.getElementById("open-suggest-modal").addEventListener("click", () => {
+  populateCitySelect();
+  suggestToken = "";
+  openModal("suggest-modal");
+  renderTurnstile("suggest-turnstile", t => { suggestToken = t; });
+});
 document.getElementById("toggle-saved-view").addEventListener("click", () => { state.savedOnly = !state.savedOnly; render(); });
 
 document.getElementById("brand-home").addEventListener("click", () => {
@@ -380,6 +406,7 @@ document.getElementById("cards-grid").addEventListener("click", async e => {
       <form class="comment-form" id="comment-form">
         <input type="text" id="c-author" placeholder="Adın veya rumuzun (Örn: Ezel - MAKÜ)" required />
         <textarea id="c-content" rows="2" placeholder="Güncel fiyat, priz veya saat bilgisini paylaş..." required></textarea>
+        <div id="comment-turnstile"></div>
         <button type="submit" class="btn btn-primary">Yorumu Gönder</button>
       </form>
     </div>
@@ -387,9 +414,15 @@ document.getElementById("cards-grid").addEventListener("click", async e => {
 
   openModal("detail-modal");
   loadComments(item.id);
+  commentToken = "";
+  renderTurnstile("comment-turnstile", t => { commentToken = t; });
 
 document.getElementById("comment-form").addEventListener("submit", async ev => {
     ev.preventDefault();
+   if (location.protocol.startsWith("http") && !isHuman) {
+  alert("⚠️ Lütfen 'Ben robot değilim' doğrulamasını tamamla.");
+  return;
+}
     if (!db) return alert("Yorum göndermek için canlı veritabanı bağlı olmalıdır.");
 
     const author = document.getElementById("c-author").value.trim();
@@ -412,6 +445,11 @@ document.getElementById("comment-form").addEventListener("submit", async ev => {
 // Yeni Mekan Önerme (Admin Onayına Düşer)
 document.getElementById("suggest-form").addEventListener("submit", async e => {
   e.preventDefault();
+  if (location.protocol.startsWith("http") && !isHuman) {
+  alert("⚠️ Lütfen 'Ben robot değilim' doğrulamasını tamamla.");
+  return;
+}
+
   const city = document.getElementById("f-city").value;
   const payload = {
     city,

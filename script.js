@@ -349,24 +349,30 @@ document.getElementById("city-grid").addEventListener("click", e => {
 document.getElementById("cards-grid").addEventListener("click", async e => {
   if (e.target.tagName === "A") return;
 
-  // 1. Oylama
+  // 1. Oylama (Beğen / Geri Çek)
   const voteBtn = e.target.closest("[data-vote]");
   if (voteBtn) {
     const id = voteBtn.dataset.vote;
-    if (state.votedIds.includes(id)) return;
+    const alreadyVoted = state.votedIds.includes(id);
+    const delta = alreadyVoted ? -1 : 1;
 
-    state.votedIds.push(id);
+    if (alreadyVoted) {
+      state.votedIds = state.votedIds.filter(x => x !== id);
+    } else {
+      state.votedIds.push(id);
+    }
     localStorage.setItem("pusula_voted", JSON.stringify(state.votedIds));
 
     if (db && id.startsWith("db-")) {
       const dbId = Number(id.replace("db-", ""));
-      await db.rpc("oy_ver", { p_id: dbId });
+      await db.rpc("oy_ver", { p_id: dbId, miktar: delta });
       await loadRemoteItems();
     } else {
       render();
     }
     return;
   }
+
 
   // 2. Kaydetme
   const saveBtn = e.target.closest("[data-save]");
